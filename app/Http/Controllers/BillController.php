@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\BillRequest;
+use App\Http\Requests\BillCreateRequest;
+use App\Http\Requests\BillUpdateRequest;
 use App\Http\Resources\BillResource;
 use App\Models\Bill;
 use Illuminate\Http\Request;
@@ -10,14 +11,19 @@ use Illuminate\Support\Facades\Log;
 
 class BillController extends Controller
 {
-
-    public function index()
+ 
+    public function index(Request $request)
     {
-        return response()->json(BillResource::collection(Bill::all()), 200);
+
+        if ($request->has('status')) {
+            $bills = Bill::status($request->status)->get()->toResourceCollection();
+        }
+
+        return response()->json($bills ?? Bill::all()->toResourceCollection(), 200);
     }
 
 
-    public function store(BillRequest $request)
+    public function store(BillCreateRequest $request)
     {
 
         if (
@@ -39,7 +45,7 @@ class BillController extends Controller
         return response()->json(new BillResource(Bill::findOrFail($id)), 200);
     }
 
-    public function update(BillRequest $request, int $id)
+    public function update(BillUpdateRequest $request, int $id)
     {
         $bill = Bill::findOrFail($id);
 

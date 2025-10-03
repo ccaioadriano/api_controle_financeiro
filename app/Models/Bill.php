@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class Bill extends Model
 {
@@ -22,8 +23,37 @@ class Bill extends Model
     public function valueToPay(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
+            get: fn($value) => $value / 100,
+            set: fn($value) => $value * 100,
         );
     }
+
+    public function getStatusAttribute(): string
+    {
+        if ($this->is_paid) {
+            return 'paid';
+        }
+
+        if ($this->expiration_date && Carbon::parse($this->expiration_date)->isPast()) {
+            return 'overdue';
+        }
+
+        return 'pending';
+    }
+
+    public function scopeStatus($query, $status)
+    {
+        if ($status === 'paid') {
+            return $query->where('is_paid', true);
+        } elseif ($status === 'pending') {
+            return $query->where('is_paid', false)
+                ->whereDate('expiration_date', '>=', now());
+        } elseif ($status === 'overdue') {
+            return $query->where('is_paid', false)
+                ->whereDate('expiration_date', '<', now());
+        }
+
+        return $query;
+    }
+
 }

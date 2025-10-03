@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class BillRequest extends FormRequest
+class BillCreateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,10 +22,10 @@ class BillRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'sometimes|string|max:255',
-            'value_to_pay' => 'sometimes|numeric|min:0',
-            'expiration_date' => 'sometimes|date',
-            'is_paid' => 'sometimes|boolean',
+            'name' => 'required|string|max:255',
+            'value_to_pay' => 'required|numeric|min:1',
+            'expiration_date' => 'required|date',
+            'is_paid' => 'required|boolean',
         ];
     }
 }
