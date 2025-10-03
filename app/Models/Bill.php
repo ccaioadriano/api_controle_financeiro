@@ -55,5 +55,11 @@ class Bill extends Model
 
         return $query;
     }
+    
+    public function scopeExpiringSoon($query)
+    {
+        return $query->where('is_paid', false)
+            ->whereBetween('expiration_date', [now(), now()->addDays(5)]);
+    }
 
 }

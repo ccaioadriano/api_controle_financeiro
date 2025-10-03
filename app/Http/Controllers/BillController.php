@@ -50,6 +50,13 @@ class BillController extends Controller
         return response()->json($summary, 200);
     }
 
+    public function expiringSoon()
+    {
+        $bills = Bill::expiringSoon()->get()->toResourceCollection();
+
+        return response()->json($bills, 200);
+    }
+
     public function store(BillCreateRequest $request)
     {
 
