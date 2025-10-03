@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class BillController extends Controller
 {
- 
+
     public function index(Request $request)
     {
 
@@ -22,6 +22,33 @@ class BillController extends Controller
         return response()->json($bills ?? Bill::all()->toResourceCollection(), 200);
     }
 
+    public function summary(Request $request)
+    {
+        $bills = Bill::whereBetween('created_at', [$request->start_date, $request->end_date])->get();
+
+        $totalAmount = $bills->sum('value_to_pay');
+
+        $summary = [
+            'total_bills' => $bills->count(),
+            'total_amount' => $totalAmount,
+            'breakdown' => [
+                'paid' => [
+                    'count' => $bills->where('status', 'paid')->count(),
+                    'amount' => $bills->where('status', 'paid')->sum('value_to_pay'),
+                ],
+                'pending' => [
+                    'count' => $bills->where('status', 'pending')->count(),
+                    'amount' => $bills->where('status', 'pending')->sum('value_to_pay'),
+                ],
+                'overdue' => [
+                    'count' => $bills->where('status', 'overdue')->count(),
+                    'amount' => $bills->where('status', 'overdue')->sum('value_to_pay'),
+                ],
+            ]
+        ];
+
+        return response()->json($summary, 200);
+    }
 
     public function store(BillCreateRequest $request)
     {
