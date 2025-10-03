@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\BillRequest;
+use App\Http\Resources\BillResource;
+use App\Models\Bill;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+class BillController extends Controller
+{
+
+    public function index()
+    {
+        return response()->json(BillResource::collection(Bill::all()), 200);
+    }
+
+
+    public function store(BillRequest $request)
+    {
+
+        if (
+            !Bill::create([
+                "name" => $request->name,
+                "value_to_pay" => $request->value_to_pay,
+                "expiration_date" => $request->expiration_date,
+            ])
+        ) {
+            return response()->json(["success" => false], 500);
+        }
+
+
+        return response()->json(["success" => true], 201);
+    }
+
+    public function show(int $id)
+    {
+        return response()->json(new BillResource(Bill::findOrFail($id)), 200);
+    }
+
+    public function update(BillRequest $request, int $id)
+    {
+        $bill = Bill::findOrFail($id);
+
+        if (!$bill) {
+            return response()->json(["success" => false, "message" => "Bill not found"], 404);
+        }
+
+        if ($request->has('name') || $request->has('value_to_pay') || $request->has('expiration_date') || $request->has('is_paid')) {
+            $bill->name = $request->name ?? $bill->name;
+            $bill->value_to_pay = $request->value_to_pay ?? $bill->value_to_pay;
+            $bill->expiration_date = $request->expiration_date ?? $bill->expiration_date;
+            $bill->is_paid = $request->is_paid ?? $bill->is_paid;
+        }
+
+        if ($bill->save()) {
+            Log::info('Bill updated successfully', ['bill' => $bill, 'request' => $request->all()]);
+            return response()->json(["success" => true], 200);
+        }
+
+        return response()->json(["success" => false, "message" => "Update failed"], 500);
+    }
+
+    public function destroy(int $id)
+    {
+        $bill = Bill::findOrFail($id);
+
+        if (!$bill) {
+            return response()->json(["success" => false, "message" => "Bill not found"], 404);
+        }
+
+        if (!$bill->delete()) {
+            return response()->json(["success" => false], 500);
+        }
+
+        return response()->json(["success" => true], 200);
+    }
+}
