@@ -61,11 +61,7 @@ class BillController extends Controller
     {
 
         if (
-            !Bill::create([
-                "name" => $request->name,
-                "value_to_pay" => $request->value_to_pay,
-                "expiration_date" => $request->expiration_date,
-            ])
+            !Bill::create($request->validated())
         ) {
             return response()->json(["success" => false], 500);
         }
@@ -87,12 +83,7 @@ class BillController extends Controller
             return response()->json(["success" => false, "message" => "Bill not found"], 404);
         }
 
-        if ($request->has('name') || $request->has('value_to_pay') || $request->has('expiration_date') || $request->has('is_paid')) {
-            $bill->name = $request->name ?? $bill->name;
-            $bill->value_to_pay = $request->value_to_pay ?? $bill->value_to_pay;
-            $bill->expiration_date = $request->expiration_date ?? $bill->expiration_date;
-            $bill->is_paid = $request->is_paid ?? $bill->is_paid;
-        }
+        $bill->fill($request->validated());
 
         if ($bill->save()) {
             Log::info('Bill updated successfully', ['bill' => $bill, 'request' => $request->all()]);

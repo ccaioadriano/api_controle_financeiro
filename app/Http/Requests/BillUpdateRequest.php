@@ -26,6 +26,8 @@ class BillUpdateRequest extends FormRequest
             'value_to_pay' => 'sometimes|numeric|min:1',
             'expiration_date' => 'sometimes|date',
             'is_paid' => 'sometimes|boolean',
+            'category' => 'nullable|string|max:100',
+            'notes' => 'nullable|string',
         ];
     }
 }

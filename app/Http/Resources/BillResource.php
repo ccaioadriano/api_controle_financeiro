@@ -17,11 +17,9 @@ class BillResource extends JsonResource
             'expiration_date' => $this->expiration_date?->toIso8601String(),
             'is_paid' => $this->is_paid,
             'status' => $this->status,
-            'overdue_at' => (!$this->is_paid && $this->expiration_date?->isPast())
-                ? $this->expiration_date->diffForHumans(now())
-                : null,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'overdue_at' => $this->whenNotNull(intval($this->expiration_date->diffInDays(now()))),
+            'category' => $this->whenNotNull($this->category),
+            'notes' => $this->whenNotNull($this->notes),
         ];
     }
 }

@@ -2,17 +2,21 @@
 
 namespace App\Models;
 
+use Dom\Attr;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class Bill extends Model
 {
     protected $fillable = [
         'name',
+        'category',
         'value_to_pay',
         'expiration_date',
         'is_paid',
+        'notes',
     ];
 
     protected $casts = [
@@ -55,11 +59,18 @@ class Bill extends Model
 
         return $query;
     }
-    
+
     public function scopeExpiringSoon($query)
     {
         return $query->where('is_paid', false)
             ->whereBetween('expiration_date', [now(), now()->addDays(5)]);
+    }
+
+    public function category(): Attribute
+    {
+        return Attribute::make(
+            set: fn($value) => Str::of($value)->trim()->lower()->ascii()
+        );
     }
 
 }
