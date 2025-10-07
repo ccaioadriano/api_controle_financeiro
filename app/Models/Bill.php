@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Dom\Attr;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -21,7 +20,7 @@ class Bill extends Model
 
     protected $casts = [
         'is_paid' => 'boolean',
-        'expiration_date' => 'date',
+        'expiration_date' => 'date:Y-m-d',
     ];
 
     public function valueToPay(): Attribute
@@ -38,26 +37,38 @@ class Bill extends Model
             return 'paid';
         }
 
-        if ($this->expiration_date && Carbon::parse($this->expiration_date)->isPast()) {
+        if ($this->expiration_date && Carbon::parse($this->expiration_date)->lt(today())) {
             return 'overdue';
         }
 
         return 'pending';
     }
 
-    public function scopeStatus($query, $status)
-    {
-        if ($status === 'paid') {
-            return $query->where('is_paid', true);
-        } elseif ($status === 'pending') {
-            return $query->where('is_paid', false)
-                ->whereDate('expiration_date', '>=', now());
-        } elseif ($status === 'overdue') {
-            return $query->where('is_paid', false)
-                ->whereDate('expiration_date', '<', now());
-        }
 
-        return $query;
+    public function category(): Attribute
+    {
+        return Attribute::make(
+            set: fn($value) => Str::of($value)->trim()->lower()->ascii()
+        );
+    }
+
+    public function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn($value) => Str::of($value)->trim()->title()->ascii()
+        );
+    }
+
+    //Scopes
+
+    public function scopeCategory($query, $category)
+    {
+        return $query->where('category', $category);
+    }
+
+    public function scopeBetweenDates($query, $startDate, $endDate)
+    {
+        return $query->whereBetween('created_at', [$startDate, $endDate]);
     }
 
     public function scopeExpiringSoon($query)
@@ -66,11 +77,22 @@ class Bill extends Model
             ->whereBetween('expiration_date', [now(), now()->addDays(5)]);
     }
 
-    public function category(): Attribute
+    public function scopeStatus($query, $status)
     {
-        return Attribute::make(
-            set: fn($value) => Str::of($value)->trim()->lower()->ascii()
-        );
+
+        if ($status === 'paid') {
+            return $query->where('is_paid', true);
+        } elseif ($status === 'pending') {
+            return $query->where('is_paid', false)
+                ->whereDate('expiration_date', '>=', today());
+        } elseif ($status === 'overdue') {
+            return $query->where('is_paid', false)
+                ->whereDate('expiration_date', '<', today());
+        }
+
+        return $query;
     }
+
+
 
 }

@@ -14,10 +14,10 @@ class BillResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'value_to_pay' => $this->value_to_pay,
-            'expiration_date' => $this->expiration_date?->toIso8601String(),
+            'expiration_date' => $this->expiration_date->format('d-m-Y'),
             'is_paid' => $this->is_paid,
             'status' => $this->status,
-            'overdue_at' => $this->whenNotNull(intval($this->expiration_date->diffInDays(now()))),
+            'overdue_at' => $this->when( $this->status === 'overdue', intval($this->expiration_date->diffInDays(now()))),
             'category' => $this->whenNotNull($this->category),
             'notes' => $this->whenNotNull($this->notes),
         ];

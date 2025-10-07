@@ -103,3 +103,8 @@ Fase 2 → relatórios + expiring soon (já dá valor real pro usuário).
 Fase 3 → recorrência e automações (diferencial).
 
 Fase 4 em diante → só se quiser escalar como produto.
+
+## LEMBRETES
+- Criar Gerenciamento de carteira. (ex: saldo atual: 1000)
+- Possibilidade de adicionar um sálario (ex: usuario ganha 5000/mes X total de contas = 3000 então o saldo do mes é de 2000 )
+- Verificar a possibilidade de gerencias investimentos/valor guardado;
